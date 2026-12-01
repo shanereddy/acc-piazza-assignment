@@ -174,3 +174,19 @@ def all_seeded_posts(client, seeded_posts_plus_health):
     assert response.status_code == 201
     
     return seeded_posts_plus_health
+
+@pytest.fixture
+def sample_posts(client, auth_users):
+    
+    posts: list = []
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    post_1 = client.post("/posts", json={**POST, "topics": ["Sport"]})
+    assert post_1.status_code == 201
+    posts.append(post_1.json())
+    
+    client.headers["Authorization"] = f"Bearer {auth_users["Nick"]["token"]}"
+    post_2 = client.post("/posts", json={**POST, "expires_at": (datetime.now() + timedelta(days=5)).isoformat()})
+    assert post_2.status_code == 201
+    posts.append(post_2.json())
+    
+    return posts

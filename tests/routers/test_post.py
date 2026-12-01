@@ -2,7 +2,7 @@ import pytest
 from datetime import datetime, timezone, timedelta
 from conftest import POST, HEALTH_POST, COMMENT
 
-# Create_post
+# create_post
 # 401
 def test_create_post_route_unauthenticated(client):
     assert client.post("/posts", json=POST).status_code == 401
@@ -52,6 +52,81 @@ def test_create_post_valid_input(client, auth_users):
     assert body["dislikes"] == 0
     assert body["comments"] == []
     assert body["status"] == "Live"
+    
+# get_posts
+# 401
+def test_get_posts_route_unauthenticated(client):
+    assert client.get("/posts").status_code == 401
+    
+# 422 validation errors
+def test_get_posts_invalid_topic(client, auth_users):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    response = client.get("/posts?topic=NoName")
+    assert response.status_code == 422
+    
+def test_get_posts_invalid_status(client, auth_users):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    response = client.get("/posts?status=Dead")
+    assert response.status_code == 422
+
+# 404
+def test_get_posts_invalid_post_id(client, auth_users):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    response = client.get("/posts/99999999")
+    assert response.status_code == 404
+    
+# 200
+def test_get_posts_all(client, auth_users, sample_posts):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    response = client.get("/posts")
+    assert response.status_code == 200
+    body = response.json()
+    assert len(body) == 2
+    assert body[0]["id"] == sample_posts[0]["id"]
+    assert body[0]["user_id"] == sample_posts[0]["user_id"]
+    assert body[0]["title"] == sample_posts[0]["title"]
+    assert body[0]["body"] == sample_posts[0]["body"]
+    assert body[0]["topics"] == sample_posts[0]["topics"]
+    assert body[0]["expires_at"] == sample_posts[0]["expires_at"]
+    assert body[0]["likes"] == 0
+    assert body[0]["dislikes"] == 0
+    assert body[0]["comments"] == []
+    assert body[0]["status"] == "Live"
+    
+def test_get_posts_browse_topic(client, auth_users, sample_posts):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    response = client.get("/posts?topic=Sport")
+    assert response.status_code == 200
+    body = response.json()
+    assert len(body) == 1
+    assert body[0]["id"] == sample_posts[0]["id"]
+    
+def test_get_posts_browse_status_live(client, auth_users, sample_posts, fake_clock):
+    fake_clock.change_now(fake_clock.now + timedelta(minutes=20))
+    
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    response = client.get("/posts?status=Live")
+    assert response.status_code == 200
+    body = response.json()
+    assert len(body) == 1
+    assert body[0]["id"] == sample_posts[1]["id"]
+    
+def test_get_posts_browse_status_expired(client, auth_users, sample_posts, fake_clock):
+    fake_clock.change_now(fake_clock.now + timedelta(minutes=20))
+    
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    response = client.get("/posts?status=Expired")
+    assert response.status_code == 200
+    body = response.json()
+    assert len(body) == 1
+    assert body[0]["id"] == sample_posts[0]["id"]
+    
+def test_get_posts_by_id(client, auth_users, sample_posts):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    response = client.get(f"/posts/{sample_posts[0]["id"]}")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["id"] == sample_posts[0]["id"]
     
 # TC04
 def test_create_tech_post_TC04(client, auth_users):
