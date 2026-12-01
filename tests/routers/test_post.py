@@ -2,8 +2,56 @@ import pytest
 from datetime import datetime, timezone, timedelta
 from conftest import POST, HEALTH_POST, COMMENT
 
-def test_route_unauthenticated(client):
+# Create_post
+# 401
+def test_create_post_route_unauthenticated(client):
     assert client.post("/posts", json=POST).status_code == 401
+
+# 422 validation errors
+def test_create_post_invalid_title_input(client, auth_users):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    response = client.post("/posts", json={**POST, "title": ""})
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"][1] == "title"
+    assert response.json()["detail"][0]["msg"] == "String should have at least 1 character"
+
+def test_create_post_invalid_body_input(client, auth_users):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    response = client.post("/posts", json={**POST, "body": ""})
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"][1] == "body"
+    assert response.json()["detail"][0]["msg"] == "String should have at least 1 character"
+
+def test_create_post_invalid_topic_input(client, auth_users):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    response = client.post("/posts", json={**POST, "topics": [""]})
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"][1] == "topics"
+    assert response.json()["detail"][0]["msg"] == "Input should be 'Politics', 'Health', 'Sport' or 'Tech'"
+    
+def test_create_post_invalid_expires_at_input(client, auth_users):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    response = client.post("/posts", json={**POST, "expires_at": (datetime.now() - timedelta(minutes=10)).isoformat()})
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"][1] == "expires_at"
+    assert response.json()["detail"][0]["msg"] == "Input should be in the future"
+    
+# 201 Created
+def test_create_post_valid_input(client, auth_users):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    response = client.post("/posts", json=POST)
+    assert response.status_code == 201
+    body = response.json()
+    assert isinstance(body["id"], int)
+    assert body["user_id"] == auth_users["Olga"]["user_id"]
+    assert body["title"] == POST["title"]
+    assert body["body"] == POST["body"]
+    assert body["topics"] == POST["topics"]
+    assert body["expires_at"] == POST["expires_at"]
+    assert body["likes"] == 0
+    assert body["dislikes"] == 0
+    assert body["comments"] == []
+    assert body["status"] == "Live"
     
 # TC04
 def test_create_tech_post_TC04(client, auth_users):

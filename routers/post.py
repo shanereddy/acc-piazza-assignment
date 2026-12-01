@@ -24,7 +24,7 @@ def create_post(post: schemas.PostCreate, db: Session = Depends(get_db), current
         )
         
         if existing_topic is None:
-            raise HTTPException(status_code=409, detail="Existing topic not found")
+            raise HTTPException(status_code=404, detail="Existing topic not found")
         
         topics_to_add.append(existing_topic)
         
@@ -108,7 +108,11 @@ def react_to_post(post_id: int, reaction: schemas.PostReaction, db: Session = De
         )
         db.add(new_reaction)
 
-    db.commit()     
+    try:
+        db.commit()     
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Reaction not saved")
     db.refresh(post)
     return post
 
