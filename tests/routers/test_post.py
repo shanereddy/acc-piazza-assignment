@@ -69,12 +69,6 @@ def test_get_posts_invalid_status(client, auth_users):
     response = client.get("/posts?status=Dead")
     assert response.status_code == 422
 
-# 404
-def test_get_posts_invalid_post_id(client, auth_users):
-    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
-    response = client.get("/posts/99999999")
-    assert response.status_code == 404
-    
 # 200
 def test_get_posts_all(client, auth_users, sample_posts):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
@@ -121,13 +115,26 @@ def test_get_posts_browse_status_expired(client, auth_users, sample_posts, fake_
     assert len(body) == 1
     assert body[0]["id"] == sample_posts[0]["id"]
     
-def test_get_posts_by_id(client, auth_users, sample_posts):
+# get_post
+# 401
+def test_get_post_route_unauthenticated(client):
+    assert client.get("/posts/1").status_code == 401
+
+# 404
+def test_get_post_invalid_post_id(client, auth_users):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    response = client.get("/posts/99999999")
+    assert response.status_code == 404
+
+# 200
+def test_get_post_by_id(client, auth_users, sample_posts):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
     response = client.get(f"/posts/{sample_posts[0]["id"]}")
     assert response.status_code == 200
     body = response.json()
     assert body["id"] == sample_posts[0]["id"]
-    
+
+
 # TC04
 def test_create_tech_post_TC04(client, auth_users):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
