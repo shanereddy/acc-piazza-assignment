@@ -80,12 +80,12 @@ def react_to_post(post_id: int, reaction: schemas.PostReaction, db: Session = De
     if post is None:
         raise HTTPException(status_code=404, detail="Post not found")
     
-    if not is_post_live(now, post.expires_at):
-        raise HTTPException(status_code=403, detail="You cannot react to an expired post")
-
     if user_is_author(post.user_id, current_user.id):
         raise HTTPException(status_code=403, detail="You cannot react to your own post")
     
+    if not is_post_live(now, post.expires_at):
+        raise HTTPException(status_code=409, detail="You cannot react to an expired post")
+
     existing_reaction = (
         db.query(models.UserPostReaction)
         .filter(models.UserPostReaction.post_id == post.id)
@@ -99,6 +99,9 @@ def react_to_post(post_id: int, reaction: schemas.PostReaction, db: Session = De
         if user_wants_different_reaction(existing_reaction.reaction, reaction.value):
             existing_reaction.reaction = reaction.value
             db.add(existing_reaction)
+        else:
+            # Do nothing and return the post unchanged
+            return post
     # Create a new reaction
     else:
         new_reaction = models.UserPostReaction(

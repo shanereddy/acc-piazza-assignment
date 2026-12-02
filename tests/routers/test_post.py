@@ -134,6 +134,83 @@ def test_get_post_by_id(client, auth_users, sample_posts):
     body = response.json()
     assert body["id"] == sample_posts[0]["id"]
 
+# react_to_post
+# 422
+def test_react_to_post_invalid_value(client, auth_users, sample_posts):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    response = client.put(f"/posts/{sample_posts[0]["id"]}/reaction", json={"value": "love"})
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"][1] == "value"
+    assert response.json()["detail"][0]["msg"] == "Input should be 'like' or 'dislike'"
+
+# 404
+def test_react_to_post_invalid_post_id(client, auth_users):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    response = client.put("/posts/99999999/reaction", json={"value": "like"})
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Post not found"
+
+# 403
+def test_react_to_post_own_post(client, auth_users, sample_posts):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    response = client.put(f"/posts/{sample_posts[0]["id"]}/reaction", json={"value": "like"})
+    
+    assert response.status_code == 403
+    assert response.json()["detail"] == "You cannot react to your own post"
+    
+# 409
+def test_react_to_post_expired_post(client, auth_users, sample_posts, fake_clock):
+    fake_clock.change_now(fake_clock.now + timedelta(minutes=20))
+    
+    client.headers["Authorization"] = f"Bearer {auth_users["Nick"]["token"]}"
+    response = client.put(f"/posts/{sample_posts[0]["id"]}/reaction", json={"value": "like"})
+    
+    assert response.status_code == 409
+    assert response.json()["detail"] == "You cannot react to an expired post"
+
+# 200
+def test_react_to_post_successful(client, auth_users, sample_posts):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    previous_post_likes = client.get(f"/posts/{sample_posts[1]["id"]}").json()["likes"]
+    
+    response = client.put(f"/posts/{sample_posts[1]["id"]}/reaction", json={"value": "like"})
+    
+    assert response.status_code == 200
+    body =  response.json()
+    assert body["id"] == sample_posts[1]["id"]
+    assert body["likes"] == previous_post_likes + 1
+
+def test_react_to_post_with_same_reaction(client, auth_users, sample_posts):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    client.put(f"/posts/{sample_posts[1]["id"]}/reaction", json={"value": "like"})
+    
+    previous_post_likes = client.get(f"/posts/{sample_posts[1]["id"]}").json()["likes"]
+    
+    response = client.put(f"/posts/{sample_posts[1]["id"]}/reaction", json={"value": "like"})
+    
+    assert response.status_code == 200
+    body =  response.json()
+    assert body["id"] == sample_posts[1]["id"]
+    assert body["likes"] == previous_post_likes
+
+def test_react_to_post_with_different_reaction(client, auth_users, sample_posts):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    client.put(f"/posts/{sample_posts[1]["id"]}/reaction", json={"value": "like"})
+    
+    previous_post_likes = client.get(f"/posts/{sample_posts[1]["id"]}").json()["likes"]
+    previous_post_dislikes = client.get(f"/posts/{sample_posts[1]["id"]}").json()["dislikes"]
+    
+    response = client.put(f"/posts/{sample_posts[1]["id"]}/reaction", json={"value": "dislike"})
+    
+    assert response.status_code == 200
+    body =  response.json()
+    assert body["id"] == sample_posts[1]["id"]
+    print(body)
+    assert body["likes"] == previous_post_likes - 1
+    assert body["dislikes"] == previous_post_dislikes + 1
+
+
+
 
 # TC04
 def test_create_tech_post_TC04(client, auth_users):
@@ -295,7 +372,7 @@ def test_reaction_on_expired_post_TC17(client, fake_clock, all_seeded_posts):
     
     fake_clock.change_now(fake_clock.now + timedelta(minutes=20))
     response = client.put(f"/posts/{nestors_health_post_id}/reaction", json={"value": "like"})
-    assert response.status_code == 403
+    assert response.status_code == 409
     assert client.get(f"/posts/{nestors_health_post_id}").json()["likes"] == 0
     
 # TC18
