@@ -117,6 +117,10 @@ Sources:
 Sources:
 - [Cascades](https://docs.sqlalchemy.org/en/21/orm/cascades.html#cascades)
 
+## Milestone 3: Automated testing
+### 03/12/2026
+I have completed my tests and all 133 tests are passing
+
 ## TODO
 - [ ] Update packages to latest version
 - [ ] Update README with tech stack

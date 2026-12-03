@@ -11,6 +11,7 @@ def test_create_post_route_unauthenticated(client):
 def test_create_post_invalid_title_input(client, auth_users):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
     response = client.post("/posts", json={**POST, "title": ""})
+    
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"][1] == "title"
     assert response.json()["detail"][0]["msg"] == "String should have at least 1 character"
@@ -18,6 +19,7 @@ def test_create_post_invalid_title_input(client, auth_users):
 def test_create_post_invalid_body_input(client, auth_users):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
     response = client.post("/posts", json={**POST, "body": ""})
+    
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"][1] == "body"
     assert response.json()["detail"][0]["msg"] == "String should have at least 1 character"
@@ -25,6 +27,7 @@ def test_create_post_invalid_body_input(client, auth_users):
 def test_create_post_invalid_topic_input(client, auth_users):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
     response = client.post("/posts", json={**POST, "topics": [""]})
+    
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"][1] == "topics"
     assert response.json()["detail"][0]["msg"] == "Input should be 'Politics', 'Health', 'Sport' or 'Tech'"
@@ -32,6 +35,7 @@ def test_create_post_invalid_topic_input(client, auth_users):
 def test_create_post_invalid_expires_at_input(client, auth_users):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
     response = client.post("/posts", json={**POST, "expires_at": (datetime.now() - timedelta(minutes=10)).isoformat()})
+    
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"][1] == "expires_at"
     assert response.json()["detail"][0]["msg"] == "Input should be in the future"
@@ -40,6 +44,7 @@ def test_create_post_invalid_expires_at_input(client, auth_users):
 def test_create_post_valid_input(client, auth_users):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
     response = client.post("/posts", json=POST)
+    
     assert response.status_code == 201
     body = response.json()
     assert isinstance(body["id"], int)
@@ -62,17 +67,20 @@ def test_get_posts_route_unauthenticated(client):
 def test_get_posts_invalid_topic(client, auth_users):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
     response = client.get("/posts?topic=NoName")
+    
     assert response.status_code == 422
     
 def test_get_posts_invalid_status(client, auth_users):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
     response = client.get("/posts?status=Dead")
+    
     assert response.status_code == 422
 
 # 200
 def test_get_posts_all(client, auth_users, sample_posts):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
     response = client.get("/posts")
+    
     assert response.status_code == 200
     body = response.json()
     assert len(body) == 2
@@ -90,6 +98,7 @@ def test_get_posts_all(client, auth_users, sample_posts):
 def test_get_posts_browse_topic(client, auth_users, sample_posts):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
     response = client.get("/posts?topic=Sport")
+    
     assert response.status_code == 200
     body = response.json()
     assert len(body) == 1
@@ -100,6 +109,7 @@ def test_get_posts_browse_status_live(client, auth_users, sample_posts, fake_clo
     
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
     response = client.get("/posts?status=Live")
+    
     assert response.status_code == 200
     body = response.json()
     assert len(body) == 1
@@ -110,6 +120,7 @@ def test_get_posts_browse_status_expired(client, auth_users, sample_posts, fake_
     
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
     response = client.get("/posts?status=Expired")
+    
     assert response.status_code == 200
     body = response.json()
     assert len(body) == 1
@@ -124,12 +135,14 @@ def test_get_post_route_unauthenticated(client):
 def test_get_post_invalid_post_id(client, auth_users):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
     response = client.get("/posts/99999999")
+    
     assert response.status_code == 404
 
 # 200
 def test_get_post_by_id(client, auth_users, sample_posts):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
     response = client.get(f"/posts/{sample_posts[0]["id"]}")
+    
     assert response.status_code == 200
     body = response.json()
     assert body["id"] == sample_posts[0]["id"]
@@ -143,6 +156,7 @@ def test_react_to_post_route_unauthenticated(client):
 def test_react_to_post_invalid_value(client, auth_users, sample_posts):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
     response = client.put(f"/posts/{sample_posts[0]["id"]}/reaction", json={"value": "love"})
+    
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"][1] == "value"
     assert response.json()["detail"][0]["msg"] == "Input should be 'like' or 'dislike'"
@@ -151,6 +165,7 @@ def test_react_to_post_invalid_value(client, auth_users, sample_posts):
 def test_react_to_post_invalid_post_id(client, auth_users):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
     response = client.put("/posts/99999999/reaction", json={"value": "like"})
+    
     assert response.status_code == 404
     assert response.json()["detail"] == "Post not found"
 
@@ -175,6 +190,7 @@ def test_react_to_post_expired_post(client, auth_users, sample_posts, fake_clock
 # 200
 def test_react_to_post_successful(client, auth_users, sample_posts):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    
     previous_post_likes = client.get(f"/posts/{sample_posts[1]["id"]}").json()["likes"]
     
     response = client.put(f"/posts/{sample_posts[1]["id"]}/reaction", json={"value": "like"})
@@ -222,6 +238,7 @@ def test_create_comment_route_unauthenticated(client):
 def test_create_comment_invalid_body(client, auth_users, sample_posts):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
     response = client.post(f"/posts/{sample_posts[0]["id"]}/comments", json={**COMMENT, "body":""})
+    
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"][1] == "body"
     assert response.json()["detail"][0]["msg"] == "String should have at least 1 character"
@@ -230,6 +247,7 @@ def test_create_comment_invalid_body(client, auth_users, sample_posts):
 def test_create_comment_post_not_found(client, auth_users):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
     response = client.post("/posts/999999999/comments", json=COMMENT)
+    
     assert response.status_code == 404
 
 # 409
@@ -238,6 +256,7 @@ def test_create_comment_expired_post(client, auth_users, sample_posts, fake_cloc
     
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
     response = client.post(f"/posts/{sample_posts[0]["id"]}/comments", json=COMMENT)
+    
     assert response.status_code == 409
     assert response.json()["detail"] == "You cannot comment on an expired post"
     
@@ -245,6 +264,7 @@ def test_create_comment_expired_post(client, auth_users, sample_posts, fake_cloc
 def test_create_comment_successful(client, auth_users, sample_posts):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
     response = client.post(f"/posts/{sample_posts[0]["id"]}/comments", json=COMMENT)
+    
     assert response.status_code == 201
     body = response.json()
     assert isinstance(body["id"], int)
@@ -257,6 +277,7 @@ def test_create_comment_successful(client, auth_users, sample_posts):
 def test_create_tech_post_TC04(client, auth_users):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
     response = client.post("/posts", json=POST)
+    
     assert response.status_code == 201
     body = response.json()
     print(body)
@@ -298,6 +319,7 @@ def test_create_tech_post_TC06(client, auth_users):
 @pytest.mark.usefixtures("user_posts")
 def test_get_posts_by_tech_topic_TC07(client):
     response = client.get("/posts?topic=Tech")
+    
     assert response.status_code == 200
     posts = response.json()
     assert len(posts) == 3
@@ -311,14 +333,16 @@ def test_likes_on_a_post_TC08(client, post_likes):
     mary_post_id = post_likes["Mary"]["post_id"]
     
     client.headers["Authorization"] = f"Bearer {post_likes["Nick"]["token"]}"
-    assert client.get(f"/posts/{mary_post_id}").json()["likes"] == 2
     
+    assert client.get(f"/posts/{mary_post_id}").json()["likes"] == 2
+
 # TC09
 def test_likes_and_dislikes_on_posts_TC09(client, post_dislikes):
     nicks_post_id = post_dislikes["Nick"]["post_id"]
     mary_post_id = post_dislikes["Mary"]["post_id"]
     
     client.headers["Authorization"] = f"Bearer {post_dislikes["Nestor"]["token"]}"
+    
     assert client.get(f"/posts/{nicks_post_id}").json()["likes"] == 1
     assert client.get(f"/posts/{mary_post_id}").json()["dislikes"] == 1
 
@@ -327,10 +351,12 @@ def test_count_reactions_of_posts_TC10(client, post_dislikes):
     nicks_post_id = post_dislikes["Nick"]["post_id"]
     mary_post_id = post_dislikes["Mary"]["post_id"]
     client.headers["Authorization"] = f"Bearer {post_dislikes["Nestor"]["token"]}"
+    
     # Mary's posts
     response = client.get(f"/posts/{mary_post_id}").json()
     assert response["likes"] == 2
     assert response["dislikes"] == 1
+    
     # Nick's post
     response = client.get(f"/posts/{nicks_post_id}").json()
     assert response["likes"] == 1
@@ -338,8 +364,10 @@ def test_count_reactions_of_posts_TC10(client, post_dislikes):
 # TC11
 def test_user_likes_own_post_TC11(client, post_dislikes):
     mary_post_id = post_dislikes["Mary"]["post_id"]
+    
     client.headers["Authorization"] = f"Bearer {post_dislikes["Mary"]["token"]}"
     response = client.put(f"/posts/{mary_post_id}/reaction", json={"value": "like"})
+    
     assert response.status_code == 403
     
     response = client.get(f"/posts/{mary_post_id}").json()
@@ -348,15 +376,17 @@ def test_user_likes_own_post_TC11(client, post_dislikes):
 # TC12
 def test_users_add_comments_to_post_TC12(client, post_comments):
     mary_post_id = post_comments["Mary"]["post_id"]
-    client.headers["Authorization"] = f"Bearer {post_comments["Mary"]["token"]}"
     
+    client.headers["Authorization"] = f"Bearer {post_comments["Mary"]["token"]}"
     response = client.get(f"/posts/{mary_post_id}").json()
+    
     assert len(response["comments"]) == 4
 
 # TC13
 def test_browsing_reactions_and_comments_TC13(client, post_comments):
     client.headers["Authorization"] = f"Bearer {post_comments["Mary"]["token"]}"
     response = client.get(f"/posts")
+    
     assert response.status_code == 200
     body = response.json()
     assert len(body) == 3
@@ -391,6 +421,7 @@ def test_create_a_health_post_TC14(client, post_comments):
 def test_browse_health_posts_TC15(client, seeded_posts_plus_health):
     client.headers["Authorization"] = f"Bearer {seeded_posts_plus_health["Olga"]["token"]}"
     response = client.get("/posts?topic=Health")
+    
     assert response.status_code == 200
     posts = response.json()
     assert len(posts) == 1
@@ -401,6 +432,7 @@ def test_comment_on_live_health_post_TC16(client, seeded_posts_plus_health):
     nestors_health_post_id = seeded_posts_plus_health["Nestor"]["health_post_id"]
     client.headers["Authorization"] = f"Bearer {seeded_posts_plus_health["Mary"]["token"]}"
     response = client.post(f"/posts/{nestors_health_post_id}/comments", json=COMMENT)
+    
     assert response.status_code == 201
     body = response.json()
     assert isinstance(body["id"], int)
@@ -413,6 +445,7 @@ def test_reaction_on_expired_post_TC17(client, fake_clock, all_seeded_posts):
     
     fake_clock.change_now(fake_clock.now + timedelta(minutes=20))
     response = client.put(f"/posts/{nestors_health_post_id}/reaction", json={"value": "like"})
+    
     assert response.status_code == 409
     assert client.get(f"/posts/{nestors_health_post_id}").json()["likes"] == 0
     
@@ -423,6 +456,7 @@ def test_expired_post_readable_TC18(client, fake_clock, all_seeded_posts):
     
     fake_clock.change_now(fake_clock.now + timedelta(minutes=20))
     response = client.get(f"/posts/{nestors_health_post_id}")
+    
     assert response.status_code == 200
     assert len(response.json()["comments"]) == 1
     
@@ -433,5 +467,6 @@ def test_expired_post_browsing_TC19(client, fake_clock, all_seeded_posts):
     
     fake_clock.change_now(fake_clock.now + timedelta(minutes=20))
     response = client.get("/posts?topic=Sport&status=Expired")
+    
     assert response.status_code == 200
     assert len(response.json()) == 0
