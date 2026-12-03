@@ -1,5 +1,5 @@
 import pytest
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta
 from conftest import POST, HEALTH_POST, COMMENT
 
 # create_post

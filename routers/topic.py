@@ -13,7 +13,7 @@ from clock import utc_now
 router = APIRouter()
 
 @router.get("/{topic}/most-active", response_model=list[schemas.PostResponse])
-def get_post(topic: Annotated[str, schemas.ValidTopics], db: Session = Depends(get_db), current_user: User = Depends(get_current_user), now: datetime = Depends(utc_now)):
+def most_active_post(topic: schemas.ValidTopics, db: Session = Depends(get_db), current_user: User = Depends(get_current_user), now: datetime = Depends(utc_now)):
     post = (
         db.query(Post)
         .options(joinedload(Post.topics)) # all topics
