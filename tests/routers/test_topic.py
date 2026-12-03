@@ -1,4 +1,3 @@
-import pytest
 from datetime import timedelta
 
 # most_active_post
