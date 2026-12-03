@@ -135,6 +135,10 @@ def test_get_post_by_id(client, auth_users, sample_posts):
     assert body["id"] == sample_posts[0]["id"]
 
 # react_to_post
+# 401
+def test_react_to_post_route_unauthenticated(client):
+    assert client.put("/posts/999999/reaction", json={"value": "like"}).status_code == 401
+
 # 422
 def test_react_to_post_invalid_value(client, auth_users, sample_posts):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
@@ -209,8 +213,45 @@ def test_react_to_post_with_different_reaction(client, auth_users, sample_posts)
     assert body["likes"] == previous_post_likes - 1
     assert body["dislikes"] == previous_post_dislikes + 1
 
+# create_comment
+# 401
+def test_create_comment_route_unauthenticated(client):
+    assert client.post("/posts/999999/comments", json=COMMENT).status_code == 401
 
+# 422
+def test_create_comment_invalid_body(client, auth_users, sample_posts):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    response = client.post(f"/posts/{sample_posts[0]["id"]}/comments", json={**COMMENT, "body":""})
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"][1] == "body"
+    assert response.json()["detail"][0]["msg"] == "String should have at least 1 character"
 
+# 404
+def test_create_comment_post_not_found(client, auth_users):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    response = client.post("/posts/999999999/comments", json=COMMENT)
+    assert response.status_code == 404
+
+# 409
+def test_create_comment_expired_post(client, auth_users, sample_posts, fake_clock):
+    fake_clock.change_now(fake_clock.now + timedelta(minutes=20))
+    
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    response = client.post(f"/posts/{sample_posts[0]["id"]}/comments", json=COMMENT)
+    assert response.status_code == 409
+    assert response.json()["detail"] == "You cannot comment on an expired post"
+    
+# 201
+def test_create_comment_successful(client, auth_users, sample_posts):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    response = client.post(f"/posts/{sample_posts[0]["id"]}/comments", json=COMMENT)
+    assert response.status_code == 201
+    body = response.json()
+    assert isinstance(body["id"], int)
+    assert body["body"] == COMMENT["body"]
+    assert body["user_id"] == sample_posts[0]["user_id"]
+    assert body["post_id"] == sample_posts[0]["id"]
+    assert isinstance(body["created_at"], str)
 
 # TC04
 def test_create_tech_post_TC04(client, auth_users):

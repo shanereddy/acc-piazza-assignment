@@ -130,7 +130,7 @@ def create_comment(post_id: int, comment: schemas.CommentCreate, db: Session = D
         raise HTTPException(status_code=404, detail="Post not found")
     
     if not is_post_live(now, post.expires_at):
-        raise HTTPException(status_code=403, detail="You cannot react to an expired post")
+        raise HTTPException(status_code=409, detail="You cannot comment on an expired post")
     
     new_comment = models.Comment(
         post_id= post_id,
