@@ -41,6 +41,15 @@ def test_create_post_invalid_expires_at_input(client, auth_users):
     assert response.json()["detail"][0]["loc"][1] == "expires_at"
     assert response.json()["detail"][0]["msg"] == f"Value error, {expires_at} must be in the future"
     
+def test_create_post_invalid_no_timezone_expires_at_input(client, auth_users):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    expires_at = (datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(minutes=10))
+    response = client.post("/posts", json={**POST, "expires_at": expires_at.isoformat()})
+    
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"][1] == "expires_at"
+    assert response.json()["detail"][0]["msg"] == "Input should have timezone info"
+    
 # 201 Created
 def test_create_post_valid_input(client, auth_users):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
