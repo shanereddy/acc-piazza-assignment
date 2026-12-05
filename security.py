@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from models import User
 from database import get_db
+from clock import utc_now
 
 bearer_scheme = HTTPBearer(auto_error=False)
 SECRET_KEY = os.environ["JWT_SECRET"]
@@ -39,7 +40,7 @@ def create_access_token(data: dict):
     to_encode = data.copy()
 
     # Add an expiry time so the token is not valid forever.
-    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    expire = utc_now() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     to_encode.update({"exp": expire})
 
     # Sign and return the JWT.

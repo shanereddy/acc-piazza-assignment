@@ -22,9 +22,9 @@ USERS =  {
     "Nestor": 
     {"username": "Nestor", "email": "nestor@example.com", "password": "nestorsecret123"},
 }
-expires_at = (datetime.now() + timedelta(minutes=10))
-POST = {"title": "New Title for Post", "body": "This is a body of a post.", "topics": ["Tech"], "expires_at": expires_at.isoformat()}
-HEALTH_POST = {"title": "New Title for a Health Post", "body": "This is a body of a health post.", "topics": ["Health"], "expires_at": expires_at.isoformat()}
+post_expires_at = (datetime.now(timezone.utc) + timedelta(minutes=10))
+POST = {"title": "New Title for Post", "body": "This is a body of a post.", "topics": ["Tech"], "expires_at": post_expires_at.isoformat()}
+HEALTH_POST = {"title": "New Title for a Health Post", "body": "This is a body of a health post.", "topics": ["Health"], "expires_at": post_expires_at.isoformat()}
 COMMENT = {"body": "This is a comment from a user"}
 
 # A FakeClock class allows us to set the current datetime(behaves like the production app)
@@ -185,7 +185,7 @@ def sample_posts(client, auth_users):
     posts.append(post_1.json())
     
     client.headers["Authorization"] = f"Bearer {auth_users["Nick"]["token"]}"
-    post_2 = client.post("/posts", json={**POST, "expires_at": (datetime.now() + timedelta(days=5)).isoformat()})
+    post_2 = client.post("/posts", json={**POST, "expires_at": (datetime.now(timezone.utc) + timedelta(days=5)).isoformat()})
     assert post_2.status_code == 201
     posts.append(post_2.json())
     

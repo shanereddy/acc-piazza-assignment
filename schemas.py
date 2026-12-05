@@ -1,7 +1,8 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, FutureDatetime, computed_field, model_serializer
-from datetime import datetime
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, computed_field, model_serializer, field_validator, AwareDatetime
+from datetime import datetime, timezone
 from enum import StrEnum
 from rules import is_post_live
+from clock import utc_now
 
 # Types
 class ValidTopics(StrEnum):
@@ -48,7 +49,17 @@ class PostCreate(BaseModel):
     body: str = Field(min_length=1)
     # Check against our topics and always require at least 1 topic
     topics: set[ValidTopics] = Field(min_length=1)
-    expires_at: FutureDatetime
+    expires_at: AwareDatetime
+    
+    @field_validator('expires_at')
+    @classmethod
+    def convert_to_utc_and_is_in_future(cls, user_expires_at: datetime) -> datetime:
+        # Convert to UTC
+        user_expires_at_utc = user_expires_at.astimezone(timezone.utc).replace(tzinfo=None)
+        # Validate in the future
+        if user_expires_at_utc <= utc_now():
+            raise ValueError(f"{user_expires_at} must be in the future")
+        return user_expires_at_utc
     
     model_config = ConfigDict(str_strip_whitespace=True)
 class Topic(BaseModel):

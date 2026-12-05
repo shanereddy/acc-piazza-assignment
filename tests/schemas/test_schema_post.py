@@ -10,7 +10,7 @@ POST = {
     "title": "This is a Test Title", 
     "body": "This is some body text for a post", 
     "topics": ["Health"], 
-    "expires_at": utc_now() + timedelta(minutes=10)
+    "expires_at": datetime.now(timezone.utc) + timedelta(minutes=10)
 }
 
 # PostCreate
@@ -19,7 +19,7 @@ def test_valid_post_create():
     assert post.title == POST["title"]
     assert post.body == POST["body"]
     assert {t.value for t in post.topics} == set(POST["topics"])
-    assert post.expires_at == POST["expires_at"]
+    assert post.expires_at == POST["expires_at"].replace(tzinfo=None)
 
 def test_strip_whitespace():
     post = PostCreate(title=f"  {POST["title"]}   ", body=f"  {POST["body"]}  ", topics=POST["topics"], expires_at=POST["expires_at"])
@@ -67,9 +67,9 @@ def test_valid_topics_boundaries(topics, is_exception_raised):
         assert PostCreate(title=POST["title"], body=POST["body"], topics=topics, expires_at=POST["expires_at"])
         
 @pytest.mark.parametrize("expires_at, is_exception_raised", [
-    (datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(minutes=1), True), 
-    (datetime.now(timezone.utc).replace(tzinfo=None), True), 
-    (datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(minutes=1), False) 
+    (datetime.now(timezone.utc) - timedelta(minutes=1), True), 
+    (datetime.now(timezone.utc), True), 
+    (datetime.now(timezone.utc) + timedelta(minutes=1), False) 
 ])
 def test_expires_at_boundaries(expires_at, is_exception_raised):
     if is_exception_raised:

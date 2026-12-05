@@ -1,6 +1,6 @@
 import pytest
-from datetime import datetime, timedelta
-from conftest import POST, HEALTH_POST, COMMENT
+from datetime import datetime, timedelta, timezone
+from conftest import POST, HEALTH_POST, COMMENT, post_expires_at
 
 # create_post
 # 401
@@ -34,11 +34,12 @@ def test_create_post_invalid_topic_input(client, auth_users):
     
 def test_create_post_invalid_expires_at_input(client, auth_users):
     client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
-    response = client.post("/posts", json={**POST, "expires_at": (datetime.now() - timedelta(minutes=10)).isoformat()})
+    expires_at = (datetime.now(timezone.utc) - timedelta(minutes=10))
+    response = client.post("/posts", json={**POST, "expires_at": expires_at.isoformat()})
     
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"][1] == "expires_at"
-    assert response.json()["detail"][0]["msg"] == "Input should be in the future"
+    assert response.json()["detail"][0]["msg"] == f"Value error, {expires_at} must be in the future"
     
 # 201 Created
 def test_create_post_valid_input(client, auth_users):
@@ -52,7 +53,7 @@ def test_create_post_valid_input(client, auth_users):
     assert body["title"] == POST["title"]
     assert body["body"] == POST["body"]
     assert body["topics"] == POST["topics"]
-    assert body["expires_at"] == POST["expires_at"]
+    assert body["expires_at"] == post_expires_at.replace(tzinfo=None).isoformat()
     assert body["likes"] == 0
     assert body["dislikes"] == 0
     assert body["comments"] == []
