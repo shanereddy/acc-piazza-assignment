@@ -6,7 +6,6 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship,
 from datetime import datetime
 
 class Base(DeclarativeBase):
-    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, insert_default=func.now())
     pass
 
 class User(Base):
@@ -17,6 +16,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(String, unique=True, index=True, nullable=False)
     hashed_password: Mapped[str] = mapped_column(String, nullable=False)
     active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     
     posts: Mapped[List["Post"]] = relationship(back_populates="user", cascade="all, delete-orphan")
     comments: Mapped[List["Comment"]] = relationship(back_populates="user", cascade="all, delete-orphan")
@@ -37,6 +37,7 @@ class UserPostReaction(Base):
     
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     reaction: Mapped[str] = mapped_column(String, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     
     post_id: Mapped[int] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"), index=True)
     user: Mapped["Post"] = relationship(back_populates="posts")
@@ -52,6 +53,7 @@ class Post(Base):
     title: Mapped[str] = mapped_column(String(30), nullable=False)
     body: Mapped[str] = mapped_column(Text, nullable=False)
     expires_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     
     # Derived columns
     likes = column_property(
@@ -100,6 +102,7 @@ class Comment(Base):
     
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     body: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     
     # A comment belongs to a user and a post
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)

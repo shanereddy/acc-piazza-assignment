@@ -6,6 +6,7 @@ from models import User
 import schemas
 from database import get_db
 from security import create_access_token, hash_password, verify_password
+from clock import utc_now
 
 router = APIRouter()
 
@@ -19,7 +20,8 @@ def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
     db_user = User(
         username=user.username,
         email=user.email,
-        hashed_password=hash_password(user.password)
+        hashed_password=hash_password(user.password),
+        created_at=utc_now()
     )
 
     db.add(db_user)

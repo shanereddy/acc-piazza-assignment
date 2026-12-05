@@ -1,4 +1,6 @@
 from datetime import timedelta
+from conftest import POST
+from time import sleep
 
 # most_active_post
 # 401
@@ -42,6 +44,33 @@ def test_most_active_post_successful(client, auth_users, sample_posts):
     assert len(body) == 1
     assert body[0]["id"] == sample_posts[0]["id"]
     
+def test_most_active_post_ranking_newest_creation_timestamp(client, auth_users, fake_clock):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    post1 = client.post("/posts", json={**POST, "topics": ["Sport"]}).json()
+    
+    # create post before post1
+    fake_clock.change_now(fake_clock.now - timedelta(minutes=5))
+    post2 = client.post("/posts", json={**POST, "topics": ["Sport"]}).json()
+    
+    response = client.get("/topics/Sport/most-active")
+    
+    assert response.status_code == 200
+    assert response.json()[0]["id"] == post1["id"]
+
+def test_most_active_post_ranking_lowest_post_identifier(client, auth_users, fake_clock):
+    fake_clock.change_now(fake_clock.now - timedelta(minutes=5))
+    
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    # Allocated the same created_at
+    post1 = client.post("/posts", json={**POST, "topics": ["Sport"]}).json()
+    post2 = client.post("/posts", json={**POST, "topics": ["Sport"]}).json()
+    assert post1["created_at"] == post2["created_at"]
+    
+    response = client.get("/topics/Sport/most-active")
+    
+    assert response.status_code == 200
+    assert response.json()[0]["id"] == post1["id"]
+
 # TC20
 def test_most_active_post_TC20(client, all_seeded_posts):
     mary_post_id = all_seeded_posts["Mary"]["post_id"]

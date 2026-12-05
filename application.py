@@ -6,7 +6,6 @@ from sqlalchemy.orm import Session
 from routers import health, auth, post, topic
 from schemas import ValidTopics
 
-
 def create_app(db_engine=engine):
     models.Base.metadata.create_all(bind=db_engine)
     seed_db(db_engine)

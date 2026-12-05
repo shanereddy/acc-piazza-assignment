@@ -128,6 +128,7 @@ def test_status_computed_field(expires_at, expected_status):
         likes=0,
         dislikes=0,
         comments=[],
-        user_id=3
+        user_id=3,
+        created_at=utc_now()
     )
     assert post_response.status == expected_status

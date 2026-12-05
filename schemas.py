@@ -81,6 +81,7 @@ class PostResponse(BaseModel):
     dislikes: int
     comments: list[CommentResponse]
     user_id: int
+    created_at: datetime
     
     @computed_field
     @property

@@ -15,7 +15,13 @@ from clock import utc_now
 router = APIRouter()
 
 @router.post("/", response_model=schemas.PostResponse, status_code=201)
-def create_post(post: schemas.PostCreate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+def create_post(
+    post: schemas.PostCreate, 
+    db: Session = Depends(get_db), 
+    current_user: models.User = Depends(get_current_user),
+    now: datetime = Depends(utc_now)
+    ):
+    
     topics_to_add = []
     for topic in post.topics:
         existing_topic = (db.query(models.Topic)
@@ -30,11 +36,12 @@ def create_post(post: schemas.PostCreate, db: Session = Depends(get_db), current
         
     # Create new post
     new_post = models.Post(
-        title=post.title,
-        body=post.body,
-        expires_at=post.expires_at,
-        user=current_user,
-        topics=topics_to_add
+        title= post.title,
+        body= post.body,
+        expires_at= post.expires_at,
+        user= current_user,
+        topics= topics_to_add,
+        created_at= now
     )
     
     db.add(new_post)
@@ -107,7 +114,8 @@ def react_to_post(post_id: int, reaction: schemas.PostReaction, db: Session = De
         new_reaction = models.UserPostReaction(
             post_id= post.id,
             user_id= current_user.id,
-            reaction= reaction.value
+            reaction= reaction.value,
+            created_at= now
         )
         db.add(new_reaction)
 
@@ -135,7 +143,8 @@ def create_comment(post_id: int, comment: schemas.CommentCreate, db: Session = D
     new_comment = models.Comment(
         post_id= post_id,
         user_id= current_user.id,
-        body= comment.body
+        body= comment.body,
+        created_at= now
     )
     
     db.add(new_comment)
