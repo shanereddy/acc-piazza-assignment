@@ -44,30 +44,38 @@ class FakeClock:
 @pytest.fixture
 def fake_clock():
     return FakeClock(utc_now())
-    
 
 @pytest.fixture
-def client(tmp_path, fake_clock):
+def app_factory(tmp_path, fake_clock):
     engine = create_engine(
         f"sqlite:///{tmp_path / 'piazza-test.db'}",
         connect_args={"check_same_thread": False},
     )
     sessions = sessionmaker(bind=engine)
-    app = create_app(engine)
+    apps = []
+    
+    def make_app():
+        app = create_app(engine)
 
-    def override_db():
-        with sessions() as session:
-            yield session
+        def override_db():
+            with sessions() as session:
+                yield session
 
-    app.dependency_overrides[get_db] = override_db
-    app.dependency_overrides[utc_now] = lambda: fake_clock.utc_now()
-    try:
-        with TestClient(app) as test_client:
-            yield test_client
-    finally:
+        app.dependency_overrides[get_db] = override_db
+        app.dependency_overrides[utc_now] = lambda: fake_clock.utc_now()
+        apps.append(app)
+        return app
+
+    yield make_app
+    for app in apps:
         app.dependency_overrides.clear()
-        engine.dispose()
-        
+    engine.dispose()
+
+@pytest.fixture
+def client(app_factory):
+    with TestClient(app_factory()) as test_client:
+        yield test_client
+
 @pytest.fixture(params=[USERS["Olga"], USERS["Nick"], USERS["Mary"], USERS["Nestor"]])
 def register_users(client, request):
     response = client.post("/auth/register", json=request.param)
