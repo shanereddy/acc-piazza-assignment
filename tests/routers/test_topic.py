@@ -70,6 +70,23 @@ def test_most_active_post_ranking_lowest_post_identifier(client, auth_users, fak
     
     assert response.status_code == 200
     assert response.json()[0]["id"] == post1["id"]
+    
+def test_most_active_post_ranking_highest_reaction(client, auth_users, fake_clock):
+    fake_clock.change_now(fake_clock.now - timedelta(minutes=5))
+    
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    # Allocated the same created_at
+    post1 = client.post("/posts", json={**POST, "topics": ["Sport"]}).json()
+    post2 = client.post("/posts", json={**POST, "topics": ["Sport"]}).json()
+    assert post1["created_at"] == post2["created_at"]
+    
+    client.headers["Authorization"] = f"Bearer {auth_users["Nick"]["token"]}"
+    client.put(f"/posts/{post2["id"]}/reaction", json={"value": "like"})
+    
+    response = client.get("/topics/Sport/most-active")
+    
+    assert response.status_code == 200
+    assert response.json()[0]["id"] == post2["id"]
 
 # TC20
 def test_most_active_post_TC20(client, all_seeded_posts):
