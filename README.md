@@ -24,6 +24,8 @@ Piazza is a discussion platform where registered users publish posts by topic, r
 ## Testing
 
 ## Deployment
+You may choose to build a docker image from this repository, or pull the latest version from the image repository.
+
 ### Building the docker image
 1. Setup your .env file
 Ensure you have your `.env` file. If you don't, you can copy the sample file and modify the variables needed.
@@ -35,50 +37,38 @@ Ensure you have your `.env` file. If you don't, you can copy the sample file and
     `docker build -t piazza-api:1 .`
 
 ### Vitual Machine (VM)
-#### Pushing image to DockerHub
-1. Create a repository if you are pushing for the first time. We use he repository name `piazza-api`.
-2. Sign in from the VM using a token
-    
-    ```
-    cd ~/piazza-api
-    DOCKERHUB_USERNAME=your-docker-id
-    PUBLISHED_IMAGE="${DOCKERHUB_USERNAME}/piazza-api:1"
-    docker login --username "$DOCKERHUB_USERNAME"
-    ```
-3. Tag and push the existing image
-    
-    `docker tag piazza-api:1 "$PUBLISHED_IMAGE"`
+#### Pull image from Docker Hub
+The image `shane2807/piazza-api:3` is a public image on Docker Hub, you do not need credentials to pull this image.
 
-4. Upload the tagged image
+1. Pull the docker image, we are using version `3`.
 
-    `docker push "$PUBLISHED_IMAGE"`
+    `docker pull "shane2807/piazza-api:3"`
 
-#### Running with docker with persistent storage
-The piazza-api as a docker container. You will pull you image version from Dockerhub, create a named volume for your storage, and then run your container with the mounted volume.
-1. Pull your image, in this case we pull version `1`.
-
-2. Create a named volume
+#### Running with docker and persistent storage
+1. Create a named volume for your storage, and then run your container with the mounted volume for persistent storage of the database.
 
     `docker volume create piazza-api-data`
 
-3. Start the container
+2. Start the container
 
     ```
     docker run -d --name piazza-api -p 80:8000 --env-file .env \
-    --mount type=volume,source=piazza-api-data,target=/data \
-    piazza-api:1
+  --mount type=volume,source=piazza-api-data,target=/data \
+  "shane2807/piazza-api:3"
     ```
 
-4. Confirm it is up and running
+4. Confirm it is up and running. You may substitute `127.0.0.1` with your VM's external public IP address.
 
     `curl http://127.0.0.1/health`
 
-5. Setup load balancer
 6. Stop the container
 
     `docker stop piazza-api`
 
+7. Remove the container
+    `docker rm piazza-api`
+
 ##### Troubleshooting
 Check logs for your container
 
-`docker logs piazza-api`
+    `docker logs piazza-api`

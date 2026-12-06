@@ -126,6 +126,11 @@ I have completed my tests and all 133 tests are passing
 - I came across `AwareDatetime` in the pydantic docs, but I need to find a way to also validate whether the date is in the future.
 - Based on 2 articles I have read, I can convert the timezone aware expires_at to UTC and then use a `field_validator` to check if expires_at is in the future. I need to use an `after validator` so expires_at is validated after the initial validation of `AwareDatetime`, convert to `UTC`, then return the new value.
 
+## Milestone 4: Containerisation
+### 06/12/2026
+- I've had to make changes to the `Dockerfile` used in the week 6 labs to also copy the additional files in the piazza-api.
+- I discovered this when I built the image locally and tried to run it. The error was missing files on startup which I debugged with `docker logs piazza-api`.
+
 Sources:
 - [pydantic.types.AwareDatetime](https://pydantic.dev/docs/validation/latest/api/pydantic/types/#pydantic.types.AwareDatetime)
 - [Field Validators](https://pydantic.dev/docs/validation/dev/concepts/validators/#field-validators)
