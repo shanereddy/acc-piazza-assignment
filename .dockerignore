@@ -13,3 +13,4 @@ __pycache__/
 *.sqlite3
 *.sqlite3-*
 data/
+k8s/

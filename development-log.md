@@ -126,19 +126,25 @@ I have completed my tests and all 133 tests are passing
 - I came across `AwareDatetime` in the pydantic docs, but I need to find a way to also validate whether the date is in the future.
 - Based on 2 articles I have read, I can convert the timezone aware expires_at to UTC and then use a `field_validator` to check if expires_at is in the future. I need to use an `after validator` so expires_at is validated after the initial validation of `AwareDatetime`, convert to `UTC`, then return the new value.
 
-## Milestone 4: Containerisation
-### 06/12/2026
-- I've had to make changes to the `Dockerfile` used in the week 6 labs to also copy the additional files in the piazza-api.
-- I discovered this when I built the image locally and tried to run it. The error was missing files on startup which I debugged with `docker logs piazza-api`.
-
 Sources:
 - [pydantic.types.AwareDatetime](https://pydantic.dev/docs/validation/latest/api/pydantic/types/#pydantic.types.AwareDatetime)
 - [Field Validators](https://pydantic.dev/docs/validation/dev/concepts/validators/#field-validators)
 - [Converting a time to UTC in Python](https://www.pythonmorsels.com/converting-to-utc-time/#converting-a-time-to-utc-in-python)
 
+## Milestone 4: Containerisation
+### 06/12/2026
+- I've had to make changes to the `Dockerfile` used in the week 6 labs to also copy the additional files in the piazza-api.
+- I discovered this when I built the image locally and tried to run it. The error was missing files on startup which I debugged with `docker logs piazza-api`.
+
+## Milestone 5: Kubernetes deployment
+### 06/12/2026
+- Researched the `Recreate` deployment strategy for k8s.
+
+Sources:
+- [Recreate Deployment](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#recreate-deployment)
+
 ## TODO
-- [ ] Update packages to latest version
-- [ ] Update README with tech stack
-- [ ] Remove placeholder files
-- [ ] Update records in tests to assert deactivated user
-- [ ] Return topic names instead of topic objects in the PostResponse
+- [x] Update README with tech stack
+- [x] Remove placeholder files
+- [x] Return topic names instead of topic objects in the PostResponse
+- [ ] Add commit IDs to all entries in this file
