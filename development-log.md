@@ -138,10 +138,19 @@ Sources:
 
 ## Milestone 5: Kubernetes deployment
 ### 06/12/2026
+- Using the week 7 lab as a template for the deployment and service yaml files.
 - Researched the `Recreate` deployment strategy for k8s.
+- I followed the tutorial on "Configure a Pod to Use a PersistentVolume for Storage" on the kubernetes documentation, link in sources.
+- According to the sqlite website, concurrent writes to the sqlite database will result in corruption, so I will only allow one pod at a time to read/write to the database with `ReadWriteOnce`.
+- I've set the environment variables in the `deployment.yaml`. I've also setup a kubernetes secret for the `JWT_TOKEN` using their documentation on secrets.
 
 Sources:
+- [Week 7 Lab](https://github.com/warestack/cc/blob/main/class-7/lab)
 - [Recreate Deployment](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#recreate-deployment)
+- [Many concurrent writers? → choose client/server](https://www.sqlite.org/whentouse.html)
+- [Configure a Pod to Use a PersistentVolume for Storage](https://kubernetes.io/docs/tutorials/configuration/configure-persistent-volume-storage/)
+- [Using environment variables inside of your config](https://kubernetes.io/docs/tasks/inject-data-application/define-environment-variable-container/#using-environment-variables-inside-of-your-config)
+- [Managing secrets using kubectl](https://kubernetes.io/docs/tasks/configmap-secret/managing-secret-using-kubectl/)
 
 ## TODO
 - [x] Update README with tech stack

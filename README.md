@@ -72,3 +72,47 @@ The image `shane2807/piazza-api:3` is a public image on Docker Hub, you do not n
 Check logs for your container
 
     `docker logs piazza-api`
+
+#### Running with kubernetes(k8s) and persistent storage
+This repository has configuration files in the `k8s/` folder for the deployment, service, persistent valume(PV) and persistance volume claim(PVC).
+
+1. Login to Cloudshell.
+
+2. SSH to the kubernetes node.
+
+3. Create the directory for the volume. Once done, exit back to cloudshell.
+
+    `sudo mkdir /mnt/data`
+
+4. Create the PersistentVolume
+
+    `kubectl apply -f https://github.com/shanereddy/acc-piazza-assignment/blob/main/k8s/pv-volume.yaml`
+
+Confirm it is deployed.
+
+    `kubectl get pv piazza-api-pv-volume`
+
+6. Create a PersistentVolumeClaim.
+
+    `kubectl apply -f https://github.com/shanereddy/acc-piazza-assignment/blob/main/k8s/pv-claim.yaml`
+
+Confirm it is deployed. The volume now shows a status of `Bound`.
+
+    `kubectl get pv piazza-api-pv-volume`
+
+7. Create the `JWT_SECRET` secret on the kubernetes cluster
+
+    `kubectl create secret generic piazza-api-secrets --from-literal=jwt-secret='<paste_jwt_token_here>'`
+
+Check if it's created
+    `kubectl get secrets`
+
+8. Apply the deployment and service
+```
+kubectl apply -f https://github.com/shanereddy/acc-piazza-assignment/blob/main/k8s/deployment.yaml
+kubectl apply -f https://github.com/shanereddy/acc-piazza-assignment/blob/main/k8s/service.yaml
+```
+
+9. Rollout the deployment
+
+    `kubectl rollout status deployment/piazza-api --timeout=10m`

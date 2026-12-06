@@ -6,6 +6,10 @@ spec:
   replicas: 1
   strategy:
     type: Recreate
+  volumes:
+    - name: task-pv-storage
+      persistentVolumeClaim:
+        claimName: piazza-api-pv-claim
   selector:
     matchLabels:
       app: piazza-api
@@ -21,9 +25,20 @@ spec:
       containers:
         - name: piazza-api
           image: shane2807/piazza-api:3
+          env:
+          - name: DATABASE_URL
+            value: "sqlite:////data/piazza.db"
+          - name: JWT_SECRET                 # the variable name your app reads
+            valueFrom:
+              secretKeyRef:
+                name: piazza-api-secrets         # the Secret object
+                key: jwt-secret
           ports:
             - name: http
               containerPort: 8080
+          volumeMounts:
+            - mountPath: "/data"
+            name: piazza-api-pv-storage
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
