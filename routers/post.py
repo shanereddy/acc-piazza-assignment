@@ -14,7 +14,7 @@ from clock import utc_now
 
 router = APIRouter()
 
-@router.post("/", response_model=schemas.PostResponse, status_code=201)
+@router.post("", response_model=schemas.PostResponse, status_code=201)
 def create_post(
     post: schemas.PostCreate, 
     db: Session = Depends(get_db), 
@@ -53,7 +53,7 @@ def create_post(
     db.refresh(new_post)
     return new_post
 
-@router.get("/", response_model=list[schemas.PostResponse])
+@router.get("", response_model=list[schemas.PostResponse])
 def get_posts(posts_query: Annotated[schemas.PostQuery, Query()], db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user), now: datetime = Depends(utc_now)):
     posts = db.query(models.Post)
     

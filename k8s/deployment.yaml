@@ -21,11 +21,13 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
         seccompProfile:
           type: RuntimeDefault
       containers:
         - name: piazza-api
-          image: shane2807/piazza-api:3
+          image: shane2807/piazza-api:5
           env:
           - name: DATABASE_URL
             value: "sqlite:////data/piazza.db"
