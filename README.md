@@ -52,7 +52,7 @@ The image `shane2807/piazza-api:3` is a public image on Docker Hub, you do not n
 2. Start the container
 
     ```
-    docker run -d --name piazza-api -p 80:8000 --env-file .env \
+    docker run -d --name piazza-api -p 80:8080 --env-file .env \
   --mount type=volume,source=piazza-api-data,target=/data \
   "shane2807/piazza-api:3"
     ```
@@ -76,26 +76,16 @@ Check logs for your container
 #### Running with kubernetes(k8s) and persistent storage
 This repository has configuration files in the `k8s/` folder for the deployment, service, persistent valume(PV) and persistance volume claim(PVC).
 
-1. Login to Cloudshell.
+1. Connect to your GKE cluster via Cloudshell.
 
-2. SSH to the kubernetes node.
+2. Create the `JWT_SECRET` secret on the kubernetes cluster
 
-3. Create the directory for the volume and change ownership to thr user your container runs as. Once done, exit back to cloudshell.
+    `kubectl create secret generic piazza-api-secrets --from-literal=jwt-secret='<paste_jwt_token_here>'`
 
-    ```
-    sudo mkdir -p /mnt/data
-    chown 10001:10001 /mnt/data
-    ```
+Check if it's created
+    `kubectl get secrets`
 
-4. Create the PersistentVolume
-
-    `kubectl apply -f https://github.com/shanereddy/acc-piazza-assignment/blob/main/k8s/pv-volume.yaml`
-
-Confirm it is deployed.
-
-    `kubectl get pv piazza-api-pv-volume`
-
-6. Create a PersistentVolumeClaim.
+3. Create a PersistentVolumeClaim.
 
     `kubectl apply -f https://github.com/shanereddy/acc-piazza-assignment/blob/main/k8s/pv-claim.yaml`
 
@@ -103,12 +93,6 @@ Confirm it is deployed. The volume now shows a status of `Bound`.
 
     `kubectl get pv piazza-api-pv-volume`
 
-7. Create the `JWT_SECRET` secret on the kubernetes cluster
-
-    `kubectl create secret generic piazza-api-secrets --from-literal=jwt-secret='<paste_jwt_token_here>'`
-
-Check if it's created
-    `kubectl get secrets`
 
 8. Apply the deployment and service
 ```
