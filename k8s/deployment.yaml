@@ -15,7 +15,7 @@ spec:
         app: piazza-api
     spec:
       volumes:
-        - name: piazza-api-pv-storage
+        - name: piazza-api-volume
           persistentVolumeClaim:
             claimName: piazza-api-pv-claim
       securityContext:
@@ -39,7 +39,7 @@ spec:
               containerPort: 8000
           volumeMounts:
             - mountPath: "/data"
-              name: piazza-api-pv-storage
+              name: piazza-api-volume
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

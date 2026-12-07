@@ -3,9 +3,9 @@ kind: PersistentVolumeClaim
 metadata:
   name: piazza-api-pv-claim
 spec:
-  storageClassName: manual
   accessModes:
     - ReadWriteOnce
   resources:
     requests:
-      storage: 3Gi
+      storage: 5Gi
+  storageClassName: standard-rwo

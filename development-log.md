@@ -154,9 +154,11 @@ Sources:
 
 ### 07/12/2026
 - Added access control `gid` to my PV and changed `Dockerfile` so the container runs as the user as per labs
+- After some research, I see that the persistent storage on a node may get removed because `GKE` may cycle nodes. I looked at persistent storage on `GKE` and found a guide for GKE persistent volumes and provisioning 
 
 Sources:
 - [Access Control](https://kubernetes.io/docs/tutorials/configuration/configure-persistent-volume-storage/#access-control)
+- [GKE persistent volumes and provisioning](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/persistent-volumes)
 
 ## TODO
 - [x] Update README with tech stack
