@@ -80,9 +80,12 @@ This repository has configuration files in the `k8s/` folder for the deployment,
 
 2. SSH to the kubernetes node.
 
-3. Create the directory for the volume. Once done, exit back to cloudshell.
+3. Create the directory for the volume and change ownership to thr user your container runs as. Once done, exit back to cloudshell.
 
-    `sudo mkdir /mnt/data`
+    ```
+    sudo mkdir -p /mnt/data
+    chown 10001:10001 /mnt/data
+    ```
 
 4. Create the PersistentVolume
 

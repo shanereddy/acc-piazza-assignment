@@ -6,10 +6,6 @@ spec:
   replicas: 1
   strategy:
     type: Recreate
-  volumes:
-    - name: task-pv-storage
-      persistentVolumeClaim:
-        claimName: piazza-api-pv-claim
   selector:
     matchLabels:
       app: piazza-api
@@ -18,8 +14,13 @@ spec:
       labels:
         app: piazza-api
     spec:
+      volumes:
+        - name: piazza-api-pv-storage
+          persistentVolumeClaim:
+            claimName: piazza-api-pv-claim
       securityContext:
         runAsNonRoot: true
+        runAsUser: 10001
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -35,10 +36,10 @@ spec:
                 key: jwt-secret
           ports:
             - name: http
-              containerPort: 8080
+              containerPort: 8000
           volumeMounts:
             - mountPath: "/data"
-            name: piazza-api-pv-storage
+              name: piazza-api-pv-storage
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

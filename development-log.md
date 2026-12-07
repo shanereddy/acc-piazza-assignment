@@ -152,6 +152,12 @@ Sources:
 - [Using environment variables inside of your config](https://kubernetes.io/docs/tasks/inject-data-application/define-environment-variable-container/#using-environment-variables-inside-of-your-config)
 - [Managing secrets using kubectl](https://kubernetes.io/docs/tasks/configmap-secret/managing-secret-using-kubectl/)
 
+### 07/12/2026
+- Added access control `gid` to my PV and changed `Dockerfile` so the container runs as the user as per labs
+
+Sources:
+- [Access Control](https://kubernetes.io/docs/tutorials/configuration/configure-persistent-volume-storage/#access-control)
+
 ## TODO
 - [x] Update README with tech stack
 - [x] Remove placeholder files
