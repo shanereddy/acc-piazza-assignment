@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: piazza-api
-          image: shane2807/piazza-api:6
+          image: shane2807/piazza-api:7
           env:
           - name: DATABASE_URL
             value: "sqlite:////data/piazza.db"
