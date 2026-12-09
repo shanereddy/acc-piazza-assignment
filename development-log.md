@@ -160,6 +160,10 @@ Sources:
 - [Access Control](https://kubernetes.io/docs/tutorials/configuration/configure-persistent-volume-storage/#access-control)
 - [GKE persistent volumes and provisioning](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/persistent-volumes)
 
+### 08/12/2026
+I encountered a bug with the secure web browser on cloudshell which does not let me pass my Bearer token in the header of a request. It redirects me.
+After consultation wth Stelios, I am now using a public load balancer for my demeonstration. I will have more information in my report.
+
 ## TODO
 - [x] Update README with tech stack
 - [x] Remove placeholder files
