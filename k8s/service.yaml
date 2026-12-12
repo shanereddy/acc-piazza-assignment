@@ -3,10 +3,11 @@ kind: Service
 metadata:
   name: piazza-api
 spec:
-  type: ClusterIP
+  type: LoadBalancer
   selector:
     app: piazza-api
   ports:
     - name: http
       port: 80
-      targetPort: http
+      protocol: TCP
+      targetPort: 8080
