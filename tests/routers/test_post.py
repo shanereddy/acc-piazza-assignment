@@ -68,6 +68,15 @@ def test_create_post_valid_input(client, auth_users):
     assert body["comments"] == []
     assert body["status"] == "Live"
     
+def test_create_post_valid_input_multple_topics(client, auth_users):
+    client.headers["Authorization"] = f"Bearer {auth_users["Olga"]["token"]}"
+    response = client.post("/posts", json={**POST, "topics": ["Tech", "Sport"]})
+    
+    assert response.status_code == 201
+    body = response.json()
+    assert isinstance(body["id"], int)
+    assert body["topics"] == ["Sport", "Tech"]
+    
 # get_posts
 # 401
 def test_get_posts_route_unauthenticated(client):
