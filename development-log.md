@@ -255,3 +255,12 @@ After consultation wth Stelios, I am now using a public load balancer for my dem
 - [Changed to port 8080](https://github.com/shanereddy/acc-piazza-assignment/commit/90c11ac7f5f79c44b79f0059415c012318784681)
 - [Changed to version 6](https://github.com/shanereddy/acc-piazza-assignment/commit/ed16548930ef692bdcf84ef51883ca7d879cbc7d)
 - [Changed health check text and changed deployment image to version 7](https://github.com/shanereddy/acc-piazza-assignment/commit/1798f6b0e33fb4bb43f350f469e0fa7f1cbd03f5)
+
+### 12/12/2026
+I realized that I did not create the k8s service as type `LoadBalancer`, but I did in fact create a Load Balancer manually according to the lab work for my demonstration of data persistence. I am now changing my service file and testing that my deployment stil works as expected. I've used the lecture slides from week 7 as a guide of the config.
+
+#### Sources
+- Week 7 Lecture Slides - "Inspecting a service manifest file"
+
+#### Commit links
+- [Changed ClusterIP service to LoadBalancer](https://github.com/shanereddy/acc-piazza-assignment/commit/ceab5972dc1a9a69e24b5dcea6eea4e3c2e4b63c)

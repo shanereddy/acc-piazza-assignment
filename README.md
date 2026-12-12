@@ -164,40 +164,23 @@ This repository has configuration files in the `k8s/` folder for the deployment,
     `kubectl rollout status deployment/piazza-api --timeout=10m`
 > Confirm the pods are running with `kubectl get pods -l app=piazza-api`
 
-6. Port forward local port 8080 to port 80 of the service
+6. Check the service to retrieve the public IP address of the load balancer
 
-    `kubectl port-forward service/piazza-api 8080:80`
+    `kubectl get service piazza-api`
 
-7. In the Cloud Shell toolbar, click Web Preview → Preview on port 8080. This opens a new browser tab through Google's preview proxy.
+7. Note the `EXTERNAL-IP` in the above command output
 
-8. Keep the base URL and change the path to `/health`. You should see:
+8. Navigate to `http://EXTERNAL-IP/health`. You should see:
 
     `{"message": "This is the Piazza app. Version 7, everything is ok"}`
 
 9. You may now change the path to `/docs` to access the documentation.
 
-> Sending a Bearer Token in a request header does not work with the Web Preview. So any authenticated endpoints will fail with a CORS error. Use the public load balancer approach below instead.
-
-#### Run a public load balancer (Optional)
-1. You can use a public load balancer to access the piazza-api instead of port forwarding.
-
-    ```
-    kubectl expose deployment piazza-api --name=piazza-api-public \
-    --type=LoadBalancer --port=80 --target-port=8080
-    kubectl get service piazza-api-public --watch
-    ```
-
-2. Wait for a value in `EXTERNAL-IP` and press `Ctrl+C` to stop watching.
-
-3. You may now access the piazza-api with the `EXTERNAL-IP` in your browser.
-
-
 #### Clean up
-1. If you used port forwarding, stop your port forwarding with `Ctrl+C` on your keyboard.
-2. If you created a public load balancer, then you will need to delete it.
+1. Delete the service with:
 
     ```
-    kubectl delete service piazza-api-public --wait=true --timeout=10m
+    kubectl delete service piazza-api --wait=true --timeout=10m
     ```
     > Confirm it is deleted with `kubectl get services`
 
